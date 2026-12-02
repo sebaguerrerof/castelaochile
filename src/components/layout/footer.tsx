@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResponsiveImg } from "@/components/shared/responsive-img";
 
 import { contactConfig } from "@/config/contact";
 import { navigationItems } from "@/config/navigation";
@@ -33,7 +34,7 @@ export function Footer({ items = navigationItems, contact = contactConfig, setti
   const map = settings?.mapsUrl || (lines.length ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lines.join(" ")) : "");
   return <footer className="footer">
     <div className="wrap footer-grid">
-      <div><Link className="footer-brand" href="/">{/* eslint-disable-next-line @next/next/no-img-element */}<img alt="Instituto Castelao" height={913} src="/images/castelao-vertical-color.png" width={1754} /></Link><p><Lines text={tagline} /></p></div>
+      <div><Link className="footer-brand" href="/"><ResponsiveImg alt="Instituto Castelao" height={913} sizes="170px" src="/images/castelao-vertical-color.png" width={1754} /></Link><p><Lines text={tagline} /></p></div>
       {lines.length > 0 && <div><h3>{settings?.footerAddressTitle || "Encuéntranos"}</h3><address>{lines.map((line, index) => <span key={index} style={{ display: "contents" }}>{index > 0 && <br />}{line}</span>)}</address>{map && <a className="text-link" href={map} rel="noopener" target="_blank">{settings?.footerMapLabel || "Ver cómo llegar"}</a>}</div>}
       <div><h3>{settings?.footerContactTitle || "Contacto"}</h3>{phone && <a href={"tel:" + phone.replace(/[^\d+]/g, "")}>{formatContactNumber(phone)}</a>}{contact.email && <a href={"mailto:" + contact.email}>{contact.email}</a>}{faq && <Link href={faq.href}>{faq.label}</Link>}</div>
     </div>

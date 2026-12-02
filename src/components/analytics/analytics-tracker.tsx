@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { analyticsConsentEvent, readAnalyticsConsent } from "@/lib/analytics-policy";
+import { analyticsConsentEvent, readAnalyticsConsent } from "@/lib/analytics-consent";
 
 function subscribeConsent(callback: () => void) {
   window.addEventListener(analyticsConsentEvent, callback);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ResponsiveImg } from "@/components/shared/responsive-img";
 import { CmsCta } from "@/components/cms/cms-cta";
 import { Lines } from "@/components/cms/prose-blocks";
 import { siteConfig } from "@/config/site";
@@ -23,7 +24,7 @@ export function Hero({ data, settings, page, parents, skipLinkTarget = "#institu
   if (page.path === "/") {
     const lines = heroTitleLines(data.title);
     return <section aria-labelledby="hero-title" className="hero" id="inicio">
-      {data.image && /* eslint-disable-next-line @next/next/no-img-element */ <img alt={data.image.alt} className="hero-image" fetchPriority="high" src={data.image.src} />}
+      {data.image && <ResponsiveImg alt={data.image.alt} className="hero-image" eager preloadImage sizes="100vw" src={data.image.src} />}
       <div className="hero-shade" />
       <div className="hero-content wrap">
         <h1 id="hero-title">{lines.map((line, index) => <span key={index}>{line}</span>)}</h1>
@@ -42,7 +43,7 @@ export function Hero({ data, settings, page, parents, skipLinkTarget = "#institu
         {data.description && <p><Lines text={data.description} /></p>}
         {(data.primaryCta || data.secondaryCta) && <p>{data.primaryCta && <CmsCta cta={data.primaryCta} settings={settings} tone="peach" />}{data.secondaryCta && <> <CmsCta cta={data.secondaryCta} settings={settings} tone="white" /></>}</p>}
       </div>
-      {data.image && <>{/* eslint-disable-next-line @next/next/no-img-element */}<img alt={data.image.alt} className="page-hero-image" fetchPriority="high" src={data.image.src} /><div className="page-hero-shade" /></>}
+      {data.image && <><ResponsiveImg alt={data.image.alt} className="page-hero-image" eager preloadImage sizes="100vw" src={data.image.src} /><div className="page-hero-shade" /></>}
     </section>
     <Breadcrumb current={data.title} homeLabel={settings.breadcrumbHomeLabel || undefined} parents={parents} />
   </>;

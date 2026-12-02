@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ResponsiveImg } from "@/components/shared/responsive-img";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navigationItems, primaryNavigationHrefs } from "@/config/navigation";
@@ -40,7 +41,7 @@ export function Header({ items = navigationItems, evaluationUrl = "/contacto", e
     : <Link className="button header-action header-evaluation" href={evaluationUrl}>{evaluationLabel}</Link>;
   return <>
     <header className="header wrap">
-      <Link aria-label="Instituto Castelao Chile, inicio" className="brand" href="/">{/* eslint-disable-next-line @next/next/no-img-element */}<img alt="Instituto Castelao" height={913} src="/images/castelao-vertical-color.png" width={1754} /></Link>
+      <Link aria-label="Instituto Castelao Chile, inicio" className="brand" href="/"><ResponsiveImg alt="Instituto Castelao" eager height={913} sizes="(max-width: 760px) 110px, 150px" src="/images/castelao-vertical-color.png" width={1754} /></Link>
       <nav aria-label="Principal" className="desktop-nav">{primary.map((item) => <Link aria-current={isPublicLinkActive(pathname, item.href) ? "page" : undefined} href={item.href} key={item.href}>{item.label}</Link>)}</nav>
       <div className="header-actions"><Link className="button header-action" href={contactUrl}>{contactLabel}</Link>{evaluation}</div>
       <button aria-controls="mobile-menu" aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"} className="menu-button" onClick={() => setOpen((value) => !value)} ref={button} type="button"><span /><span /></button>

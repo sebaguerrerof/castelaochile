@@ -1,31 +1,22 @@
 import Link from "next/link";
 
-import { Container } from "@/components/layout/container";
-import { buttonVariants } from "@/components/ui/button";
-
 type CTASectionProps = {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description: string;
   href: string;
   label: string;
 };
 
-export function CTASection({ eyebrow, title, description, href, label }: CTASectionProps) {
+/** Closing band with the approved design's markup (same as the CMS contact band). */
+export function CTASection({ title, description, href, label }: CTASectionProps) {
   return (
-    <section className="cta-section">
-      <Container>
-        <div className="cta-section__inner">
-          <div>
-            <p className="eyebrow text-primary-foreground/75">{eyebrow}</p>
-            <h2>{title}</h2>
-            <p>{description}</p>
-          </div>
-          <Link className={buttonVariants({ variant: "inverted", size: "lg" })} href={href}>
-            {label}
-          </Link>
-        </div>
-      </Container>
+    <section className="contact section">
+      <div className="wrap">
+        <h2>{title}</h2>
+        <p>{description}</p>
+        <Link className="button button-peach" href={href}>{label}</Link>
+      </div>
     </section>
   );
 }

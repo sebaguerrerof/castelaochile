@@ -34,3 +34,5 @@
   .public-site .cms-page .cms-team-grid:not([data-count="1"]):not([data-count="2"]) { display: flex; flex-wrap: wrap; justify-content: center; }
   .public-site .cms-page .cms-team-grid:not([data-count="1"]):not([data-count="2"]) > .cms-team-card { flex: 0 0 calc((100% - 2 * 1.9rem) / 3); }
 }
+/* Blog: the search card used to overlap the hero; with the breadcrumb under the hero it sits below it. */
+.public-site .blog-controls { margin-top: 8px; }
