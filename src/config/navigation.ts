@@ -22,3 +22,6 @@ export const legacyHashRoutes = {
   "preguntas-frecuentes": "/preguntas-frecuentes",
   contacto: "/contacto",
 } as const;
+
+/** The five links of the desktop menu, in order. Every page stays reachable from the mobile menu and the footer. */
+export const primaryNavigationHrefs: readonly string[] = ["/quienes-somos", "/nuestro-metodo", "/tratamientos", "/equipo", "/familia"];

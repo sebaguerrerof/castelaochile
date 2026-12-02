@@ -1,0 +1,36 @@
+/* Glue between the ported design and the rest of the app. */
+.public-site { padding-left: var(--app-safe-left, 0px); padding-right: var(--app-safe-right, 0px); padding-bottom: var(--app-safe-bottom, 0px); }
+.public-site .proposal-page { display: contents; }
+.public-site { line-height: normal; font-size: 16px; }
+/* Pages without an opening band (for example errors or the privacy notice) still get a solid bar. */
+.public-site:not(:has(.hero, .page-hero)) .header { background: var(--r-blue); height: var(--r-header-compact-height, 88px); }
+.public-site:not(:has(.hero, .page-hero)) main { padding-top: var(--r-header-compact-height, 88px); }
+.public-site:not(:has(.hero, .page-hero)) .header-action { background: var(--r-ground); color: var(--r-blue); }
+.public-site:not(:has(.hero, .page-hero)) .brand { width: 125px; }
+/* A <br> only separates lines on wide screens in the design's hero and family texts. */
+@media (max-width: 760px) { .public-site .hero-content p br, .public-site .family p br { display: none; } }
+/* Two header buttons: "Conversemos" (contact page) and the scheduler (Calendly). On phones only the first stays in the bar. */
+.public-site .header-actions { display: flex; align-items: center; gap: 10px; }
+.public-site .header-actions .header-action { white-space: nowrap; }
+.public-site .header-evaluation { background: var(--r-orange); color: var(--r-ink); }
+.public-site .header-evaluation:hover { background: var(--r-ground); color: var(--r-ink); }
+.public-site[data-header-scrolled] .header-evaluation { background: var(--r-orange); color: var(--r-ink); }
+.public-site[data-header-scrolled] .header-evaluation:hover { background: var(--r-ground); }
+.public-site .button-white { background: var(--r-ground); color: var(--r-blue); margin-left: 10px; }
+.public-site .button-white:hover { background: var(--r-orange); color: var(--r-ink); }
+.public-site .mobile-evaluation { display: none; }
+@media (max-width: 1100px) { .public-site .header-actions .header-action { padding-inline: 18px; } }
+@media (max-width: 760px) {
+  .public-site .header-actions { margin-left: auto; }
+  .public-site .header-evaluation { display: none; }
+  .public-site .header-actions .header-action { margin-left: 0; }
+  .public-site .mobile-evaluation { display: block; margin-top: 8px; padding: 14px 0; font-weight: 700; color: var(--r-orange); }
+}
+/* Introductory text without a title: centered on the page instead of sitting in the left column. */
+.public-site .content-grid:not(:has(> h2)) { grid-template-columns: minmax(0, 70ch); justify-content: center; text-align: center; }
+.public-site .content-grid:not(:has(> h2)) .prose { max-width: none; margin-inline: auto; }
+/* Team cards: an incomplete last row is centered instead of leaning left. */
+@media (min-width: 901px) {
+  .public-site .cms-page .cms-team-grid:not([data-count="1"]):not([data-count="2"]) { display: flex; flex-wrap: wrap; justify-content: center; }
+  .public-site .cms-page .cms-team-grid:not([data-count="1"]):not([data-count="2"]) > .cms-team-card { flex: 0 0 calc((100% - 2 * 1.9rem) / 3); }
+}

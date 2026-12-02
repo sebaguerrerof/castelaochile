@@ -4,6 +4,8 @@ import { getSiteSettings, listAdminPages, getEditablePage, settingsContact } fro
 import type { CmsPage } from "@/lib/cms/repository";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { LogoFilter } from "@/components/layout/logo-filter";
+import { primaryNavigationHrefs } from "@/config/navigation";
 import { CmsPageView } from "./cms-page";
 
 export const getEditorialPreviewContext = cache(async () => {
@@ -26,7 +28,7 @@ export const getEditorialPreviewContext = cache(async () => {
 
 export async function EditorialPreviewFrame({ children }: { children: ReactNode }) {
   const { settings, items, links } = await getEditorialPreviewContext();
-  return <div className="public-site"><a className="skip-link" href="#main-content">Saltar al contenido</a><Header items={items} navigationGroups={settings.navigationGroups} evaluationLabel={settings.evaluationLabel} evaluationUrl={links[settings.evaluationUrl] ?? settings.evaluationUrl} whatsapp={settings.whatsapp} /><main id="main-content">{children}</main><Footer items={items} contact={settingsContact(settings)} notice={settings.footerNotice} settings={settings} /></div>;
+  return <div className="public-site"><a className="skip" href="#contenido">{settings.skipLinkLabel || "Ir al contenido"}</a><LogoFilter /><Header contactLabel={settings.headerContactLabel || undefined} contactUrl={links[settings.headerContactUrl] ?? settings.headerContactUrl} items={items} evaluationLabel={settings.evaluationLabel} evaluationUrl={links[settings.evaluationUrl] ?? settings.evaluationUrl} primaryHrefs={primaryNavigationHrefs.map(href => links[href] ?? href)} /><main id="contenido">{children}</main><Footer items={items} contact={settingsContact(settings)} notice={settings.footerNotice} settings={settings} /></div>;
 }
 
 export async function EditorialPreview({ page }: { page: CmsPage }) {
