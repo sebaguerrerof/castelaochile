@@ -1,39 +1,43 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail } from "lucide-react";
+
 import { contactConfig } from "@/config/contact";
 import { navigationItems } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
-import { homeContent } from "@/content/home";
-import { whatsappHref } from "@/lib/contact-links";
-import { groupPublicNavigation } from "@/lib/public-navigation";
 import type { ContactConfig, NavigationItem } from "@/types/site";
-import { BrandLogo } from "@/components/shared/brand-logo";
-import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
-import { Container } from "./container";
+import { Lines } from "@/components/cms/prose-blocks";
 import type { SiteSettings } from "@/lib/cms/schemas";
 import { formatContactNumber } from "@/lib/format-contact-number";
 
 type FooterProps = { items?: readonly NavigationItem[]; contact?: ContactConfig; notice?: string; settings?: SiteSettings };
 
-/** Minimal footer on the corporate blue: logo, contact, one row of links and the legal line. */
-export function Footer({ items = navigationItems, contact = contactConfig, notice = homeContent.footerNotice, settings }: FooterProps) {
-  const groups = groupPublicNavigation(items, settings?.navigationGroups);
-  const whatsapp = whatsappHref(contact.whatsapp);
-  return <footer className="public-footer">
-    <Container className="public-footer__inner">
-      <div className="public-footer__top">
-        <Link aria-label="Instituto Castelao Chile, ir al inicio" href="/"><BrandLogo placement="footer" variant="verticalNegative" /></Link>
-        <div className="public-footer__contact">
-          {whatsapp && <a className="public-footer__channel" href={whatsapp} rel="noopener noreferrer" target="_blank"><WhatsAppIcon /><span>{formatContactNumber(contact.whatsapp!)}</span><ArrowUpRight aria-hidden="true" size={17} /></a>}
-          {contact.email && <a className="public-footer__mail" href={"mailto:" + contact.email}><Mail aria-hidden="true" size={16} />{contact.email}</a>}
-        </div>
-      </div>
-      <nav aria-label="Pie de página" className="public-footer__nav"><ul>{groups.map(group => <li key={group.id}><Link href={group.items[0].href}>{group.label}</Link></li>)}</ul></nav>
-    </Container>
-    <div className="public-footer__bottom"><Container className="public-footer__bottom-inner">
-      <p>© {new Date().getFullYear()} {siteConfig.name}.</p>
-      <p className="public-footer__notice">{notice}</p>
-      {settings?.privacyUrl && <Link href={settings.privacyUrl}>{settings.privacyLabel}</Link>}
-    </Container></div>
+const defaultTagline = "Tratamiento de adicciones para adultos. Ñuñoa y online en todo Chile.";
+
+/** Address in three lines: street, building details and neighbourhood (the city is cut off the saved address). */
+function addressLines(settings?: SiteSettings) {
+  const manual = (settings?.footerAddress ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+  if (manual.length) return manual;
+  const city = settings?.city ?? "";
+  let street = (settings?.streetAddress ?? "").replace(/\.$/, "").trim();
+  if (city && street.toLowerCase().includes(city.toLowerCase())) street = street.slice(0, street.toLowerCase().lastIndexOf(city.toLowerCase())).replace(/[,\s]+$/, "");
+  const first = street.indexOf(",");
+  return [first > 0 ? street.slice(0, first) : street, first > 0 ? street.slice(first + 1).trim() : "", city].filter(Boolean);
+}
+
+/** Light footer written with the markup of the approved design: brand, address, contact, every page and a closing line. */
+export function Footer({ items = navigationItems, contact = contactConfig, settings }: FooterProps) {
+  const links = items.filter((item, index) => item.href !== "/" && items.findIndex((other) => other.href === item.href) === index);
+  const faq = links.find((item) => item.href === "/preguntas-frecuentes");
+  const phone = contact.whatsapp || contact.phone;
+  const tagline = (settings?.footerTagline || defaultTagline).replace(/\.\s+(?=\p{Lu})/gu, ".\n");
+  const lines = addressLines(settings);
+  const map = settings?.mapsUrl || (lines.length ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lines.join(" ")) : "");
+  return <footer className="footer">
+    <div className="wrap footer-grid">
+      <div><Link className="footer-brand" href="/">{/* eslint-disable-next-line @next/next/no-img-element */}<img alt="Instituto Castelao" height={913} src="/images/castelao-vertical-color.png" width={1754} /></Link><p><Lines text={tagline} /></p></div>
+      {lines.length > 0 && <div><h3>{settings?.footerAddressTitle || "Encuéntranos"}</h3><address>{lines.map((line, index) => <span key={index} style={{ display: "contents" }}>{index > 0 && <br />}{line}</span>)}</address>{map && <a className="text-link" href={map} rel="noopener" target="_blank">{settings?.footerMapLabel || "Ver cómo llegar"}</a>}</div>}
+      <div><h3>{settings?.footerContactTitle || "Contacto"}</h3>{phone && <a href={"tel:" + phone.replace(/[^\d+]/g, "")}>{formatContactNumber(phone)}</a>}{contact.email && <a href={"mailto:" + contact.email}>{contact.email}</a>}{faq && <Link href={faq.href}>{faq.label}</Link>}</div>
+    </div>
+    {links.length > 0 && <nav aria-label="Todas las páginas" className="footer-sitemap wrap">{links.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}</nav>}
+    <div className="footer-bottom wrap"><span>{siteConfig.name}</span>{settings?.privacyUrl && <Link href={settings.privacyUrl}>{settings.privacyLabel}</Link>}<Link href="/">{settings?.footerHomeLabel || "Volver al inicio"}</Link></div>
   </footer>;
 }

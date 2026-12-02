@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /** Page content that appears block by block while scrolling. */
-const SECTIONS = ".cms-page > section:not(.cms-hero), .public-footer__inner";
+const SECTIONS = ".cms-page > section:not(.cms-hero), .public-footer__grid";
 /** Lists whose items enter one after another instead of all at once. */
-const GROUPS = ".cms-link-cards, .cms-principles, .cms-steps, .cms-rows, .cms-gallery, .cms-team-grid, .cms-pricing, .cms-stats";
+const GROUPS = ".cms-link-cards, .cms-principles, .cms-steps, .cms-rows, .cms-gallery, .cms-team-grid, .cms-team-columns, .cms-programs, .cms-services, .cms-pricing, .cms-stats";
 const STAGGER_LIMIT = 6;
 
 /**

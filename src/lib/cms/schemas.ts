@@ -6,26 +6,38 @@ const title = z.string().trim().min(1).max(200);
 export const statusSchema = z.enum(["draft", "published", "archived"]);
 export const cmsPathSchema = z.string().refine(isCmsPath, "Usa una ruta pública válida; las rutas de los módulos privados están reservadas.");
 export const pageCreateSchema = z.object({ title, path: cmsPathSchema }).strict();
-export const safeHref = z.string().trim().max(1000).refine((value) => /^\/(?!\/)[a-zA-Z0-9/_?#=&%.:-]*$/.test(value) || /^https:\/\/[^\s<>"\\]+$/.test(value), "Usa una ruta interna o URL https segura.");
+export const safeHref = z.string().trim().max(1000).refine((value) => /^\/(?!\/)[a-zA-Z0-9/_?#=&%.:-]*$/.test(value) || /^#[a-z][a-z0-9-]*$/.test(value) || /^https:\/\/[^\s<>"\\]+$/.test(value), "Usa una ruta interna o URL https segura.");
 export const mediaSrcSchema = z.string().refine((value) => /^\/images\/[a-zA-Z0-9._/-]+$/.test(value) || /^\/api\/public\/media\/content\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9._-]+$/.test(value), "Selecciona una imagen de la biblioteca o carga una fotografía.");
-const image = z.object({ src: mediaSrcSchema, alt: z.string().trim().min(1).max(200) }).strict();
+const image = z.object({ src: mediaSrcSchema, alt: z.string().trim().min(1).max(200), caption: z.string().trim().max(200).optional() }).strict();
 const cta = z.object({ label: title, target: z.enum(["evaluation", "whatsapp", "custom"]), href: safeHref.optional() }).strict().refine((value) => value.target !== "custom" || !!value.href, "El CTA personalizado necesita un destino.");
-const base = { title, subtitle: z.string().trim().max(500).default(""), showTitle: z.boolean().default(true), description: text.default("") };
-const item = z.object({ title, subtitle: z.string().trim().max(500).optional(), description: text.default(""), href: z.union([safeHref, z.literal("")]).optional(), linkLabel: z.string().max(200).optional() }).strict();
+/** Background of a block and the alternative presentations each block type offers (labels live in layouts.ts). */
+export const blockTones = ["white", "soft", "sky", "blue"] as const;
+export const itemTones = ["sky", "soft", "blue", "orange"] as const;
+export const blockLayoutValues = {
+  rich_text: ["split", "stacked", "intro", "statement", "promo"],
+  text_image: ["programme", "care", "contact", "image-right", "image-left"],
+  feature_cards: ["services", "programs", "tabs", "links", "rows", "boxes", "list"],
+  faq: ["split", "search"],
+  team_preview: ["cards", "columns"],
+} as const;
+const base = { title, subtitle: z.string().trim().max(500).default(""), showTitle: z.boolean().default(true), description: text.default(""), tone: z.enum(blockTones).optional() };
+const layoutOf = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values).optional();
+const item = z.object({ title, subtitle: z.string().trim().max(500).optional(), description: text.default(""), href: z.union([safeHref, z.literal("")]).optional(), linkLabel: z.string().max(200).optional(), image: image.optional(), tone: z.enum(itemTones).optional(), caption: z.string().trim().max(200).optional(), message: z.string().trim().max(300).optional() }).strict();
 const cards = z.object({ ...base, items: z.array(item).min(1).max(30) }).strict();
+const featureCards = z.object({ ...base, layout: layoutOf(blockLayoutValues.feature_cards), cta: cta.optional(), items: z.array(item).min(1).max(30) }).strict();
 export const blockSchemas = {
-  hero: z.object({ ...base, showTitle: z.literal(true).default(true), eyebrow: text.default(""), image: image.optional(), primaryCta: cta.optional(), secondaryCta: cta.optional(), variant: z.enum(["blue", "mist", "warm"]).default("blue") }).strict(),
-  rich_text: z.object({ ...base, html: z.string().max(50000) }).strict(),
-  text_image: z.object({ ...base, html: z.string().max(50000), image }).strict(),
-  feature_cards: cards,
+  hero: z.object({ ...base, showTitle: z.literal(true).default(true), eyebrow: text.default(""), image: image.optional(), primaryCta: cta.optional(), secondaryCta: cta.optional(), scrollLabel: z.string().trim().max(120).optional(), variant: z.enum(["blue", "mist", "warm"]).default("blue") }).strict(),
+  rich_text: z.object({ ...base, layout: layoutOf(blockLayoutValues.rich_text), html: z.string().max(50000), cta: cta.optional(), secondaryCta: cta.optional() }).strict(),
+  text_image: z.object({ ...base, layout: layoutOf(blockLayoutValues.text_image), html: z.string().max(50000), image, cta: cta.optional() }).strict(),
+  feature_cards: featureCards,
   principles: cards,
   steps: cards,
   stats: z.object({ ...base, items: z.array(z.object({ value: title, label: title }).strict()).min(1).max(12) }).strict(),
   pricing: z.object({ ...base, items: z.array(z.object({ title, price: z.number().int().nonnegative().max(100000000), unit: text, note: text.default("") }).strict()).min(1).max(10) }).strict(),
-  cta: z.object({ ...base, primaryCta: cta, secondaryCta: cta.optional() }).strict(),
+  cta: z.object({ ...base, primaryCta: cta, secondaryCta: cta.optional(), showPhone: z.boolean().optional() }).strict(),
   warning: z.object(base).strict(),
-  faq: z.object({ ...base, items: z.array(z.object({ question: title, answer: text.min(1), category: text.default(""), is_enabled: z.boolean().default(true) }).strict()).min(1).max(80) }).strict(),
-  team_preview: z.object({ ...base, featuredOnly: z.boolean().default(false) }).strict(),
+  faq: z.object({ ...base, layout: layoutOf(blockLayoutValues.faq), cta: cta.optional(), searchLabel: z.string().trim().max(120).optional(), searchPlaceholder: z.string().trim().max(120).optional(), emptyText: z.string().trim().max(300).optional(), items: z.array(z.object({ question: title, answer: text.min(1), category: text.default(""), is_enabled: z.boolean().default(true) }).strict()).min(1).max(80) }).strict(),
+  team_preview: z.object({ ...base, layout: layoutOf(blockLayoutValues.team_preview), featuredOnly: z.boolean().default(false), linkLabel: z.string().trim().max(120).optional(), profileLabel: z.string().trim().max(60).optional(), linkHref: z.union([safeHref, z.literal("")]).optional(), items: z.array(item).max(12).optional() }).strict(),
   gallery: z.object({ ...base, images: z.array(image).min(1).max(20) }).strict(),
   contact: z.object(base).strict(),
 } as const;
@@ -80,6 +92,10 @@ export const settingsSchema = z.object({
   mapsUrl: optionalUrl, instagram: optionalUrl, facebook: optionalUrl, linkedin: optionalUrl,
   evaluationUrl: safeHref, evaluationLabel: title, footerNotice: text.min(1),
   footerDescription: text.default(""), footerTagline: z.string().max(300).default(""),
+  headerContactLabel: z.string().max(60).default("Conversemos"), headerContactUrl: safeHref.default("/contacto"),
+  footerAddress: z.string().max(300).default(""), footerAddressTitle: z.string().max(60).default("Encuéntranos"), footerMapLabel: z.string().max(60).default("Ver cómo llegar"),
+  footerContactTitle: z.string().max(60).default("Contacto"), footerHomeLabel: z.string().max(60).default("Volver al inicio"),
+  breadcrumbHomeLabel: z.string().max(40).default("Inicio"), skipLinkLabel: z.string().max(60).default("Ir al contenido"),
   privacyLabel: z.string().max(100).default("Política de privacidad"), privacyUrl: optionalUrl.default(""),
   navigationGroups: z.array(z.object({ id: z.string().regex(/^[a-z][a-z0-9-]*$/).max(60), label: title }).strict()).min(1).max(12).default(legacyNavigationGroups),
   navigationLinks: z.array(z.object({ label: title, href: safeHref, groupId: z.string().regex(/^[a-z][a-z0-9-]*$/).max(60), enabled: z.boolean() }).strict()).max(30).default([{ label: "Blog", href: "/blog", groupId: "recursos", enabled: true }]),

@@ -48,3 +48,15 @@ export function textVariants(blocks: readonly TextBlockLike[]): Map<string, Text
   }
   return variants;
 }
+
+/**
+ * Hero titles can use two lines (the last one is highlighted). Editors break the line
+ * with Enter; when the title is written as two sentences ("Volver a conectar. Empezar de
+ * nuevo.") it is split after the first full stop. A single sentence stays one line.
+ */
+export function heroTitleLines(title: string): string[] {
+  const explicit = title.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (explicit.length > 1) return explicit.slice(0, 3);
+  const sentences = title.trim().match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map(sentence => sentence.trim()).filter(Boolean) ?? [];
+  return sentences.length > 1 && sentences.length <= 3 ? sentences : [title.trim()];
+}
