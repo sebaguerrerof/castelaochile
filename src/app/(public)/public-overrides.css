@@ -24,7 +24,8 @@
   .public-site .header-actions { margin-left: auto; }
   .public-site .header-evaluation { display: none; }
   .public-site .header-actions .header-action { margin-left: 0; }
-  .public-site .mobile-evaluation { display: block; margin-top: 8px; padding: 14px 0; font-weight: 700; color: var(--r-orange); }
+  .public-site .mobile-menu a.mobile-evaluation { display: flex; gap: 10px; width: 100%; min-height: 58px; margin: 0 0 14px; padding: 16px 24px; border-radius: 999px; background: var(--r-orange); color: var(--r-ink); font-size: 17px; font-weight: 700; box-shadow: 0 8px 22px rgb(0 0 0 / 24%); }
+  .public-site .mobile-menu a.mobile-evaluation:active { background: var(--r-ground); }
 }
 /* Introductory text without a title: centered on the page instead of sitting in the left column. */
 .public-site .content-grid:not(:has(> h2)) { grid-template-columns: minmax(0, 70ch); justify-content: center; text-align: center; }
