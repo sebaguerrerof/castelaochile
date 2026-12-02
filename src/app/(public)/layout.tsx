@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { readAnalyticsConsent } from "@/lib/analytics-consent";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { FloatingWhatsApp } from "@/components/shared/floating-whatsapp";
 import { PointerMotion } from "@/components/motion/pointer-motion";
 import { ScrollToTop } from "@/components/motion/scroll-to-top";
 import { LogoFilter } from "@/components/layout/logo-filter";
@@ -30,6 +31,7 @@ export default async function PublicLayout({ children }: Readonly<{ children: Re
     <ScrollToTop />
     <main id="contenido">{children}</main>
     <Footer contact={settingsContact(settings)} items={items} notice={settings.footerNotice} settings={settings} />
+    <FloatingWhatsApp whatsapp={settings.whatsapp || null} />
     {analyticsEnabled && <AnalyticsTracker initialConsent={initialConsent} />}
   </div>;
 }
