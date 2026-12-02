@@ -1,9 +1,10 @@
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
 import { cookies } from "next/headers";
-import { readAnalyticsConsent } from "@/lib/analytics-policy";
+import { readAnalyticsConsent } from "@/lib/analytics-consent";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { PointerMotion } from "@/components/motion/pointer-motion";
+import { ScrollToTop } from "@/components/motion/scroll-to-top";
 import { LogoFilter } from "@/components/layout/logo-filter";
 import { isAnalyticsEnabled } from "@/lib/runtime-config";
 import { getCmsNavigation, getSiteSettings, settingsContact } from "@/lib/cms/repository";
@@ -26,6 +27,7 @@ export default async function PublicLayout({ children }: Readonly<{ children: Re
     <JsonLd data={organizationJsonLd({ name: siteConfig.name, url: siteConfig.url, description: siteConfig.description, email: settings.email, phone: settings.phone, whatsapp: settings.whatsapp, streetAddress: settings.streetAddress, city: settings.city, region: settings.region, country: settings.country, mapsUrl: settings.mapsUrl, sameAs: [settings.instagram, settings.facebook, settings.linkedin] })} />
     <Header contactLabel={settings.headerContactLabel || undefined} contactUrl={settings.headerContactUrl || undefined} evaluationLabel={settings.evaluationLabel} evaluationUrl={settings.evaluationUrl} items={items} />
     <PointerMotion />
+    <ScrollToTop />
     <main id="contenido">{children}</main>
     <Footer contact={settingsContact(settings)} items={items} notice={settings.footerNotice} settings={settings} />
     {analyticsEnabled && <AnalyticsTracker initialConsent={initialConsent} />}

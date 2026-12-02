@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     authInterrupts: true,
+    // The public stylesheets are small once compressed: inlining them removes the render-blocking CSS requests.
+    inlineCss: true,
     // Bound workers for local review builds without changing hosted defaults.
     ...((process.env.CARE_LOCAL_QA === "true" || process.env.CMS_EDITORIAL_LOCAL_REVIEW === "true") ? { cpus: 2 } : {}),
     ...(process.env.CMS_EDITORIAL_LOCAL_REVIEW === "true" ? { webpackMemoryOptimizations: true } : {}),

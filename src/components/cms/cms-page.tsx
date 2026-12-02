@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ResponsiveImg } from "@/components/shared/responsive-img";
 import Link from "next/link";
 import { ArrowUpRight, Check, LockKeyhole } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -101,7 +102,7 @@ function ProposalBlock({ block, context }: { block: CmsBlock; context: RenderCon
       const { data } = block;
       if (data.images.length !== 1) return null;
       const [image] = data.images;
-      return <section className={"arrival-section" + (toneOf(block) === "sky" ? " tinted-section" : "")}><div className="wrap content-grid"><Title data={data} /><figure>{/* eslint-disable-next-line @next/next/no-img-element */}<img alt={image.alt} src={image.src} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure></div></section>;
+      return <section className={"arrival-section" + (toneOf(block) === "sky" ? " tinted-section" : "")}><div className="wrap content-grid"><Title data={data} /><figure><ResponsiveImg alt={image.alt} sizes="(max-width: 760px) 100vw, 55vw" src={image.src} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure></div></section>;
     }
     case "cta": {
       const { data } = block;

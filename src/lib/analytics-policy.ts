@@ -1,20 +1,16 @@
 import { z } from "zod";
+import { analyticsConsentCookie, analyticsConsentEvent, readAnalyticsConsent } from "./analytics-consent.ts";
 
-export const analyticsConsentCookie = "castelao_analytics_consent";
+export { analyticsConsentCookie, analyticsConsentEvent, readAnalyticsConsent };
+
 export const analyticsVisitorCookie = "castelao_analytics_visitor";
 export const analyticsCookieLifetime = 180 * 24 * 60 * 60;
-export const analyticsConsentEvent = "castelao:analytics-consent";
 export const visitorIdSchema = z.uuid();
 export const analyticsEventSchema = z.object({
   event: z.literal("page_view"),
   eventId: z.uuid(),
   path: z.string().regex(/^\/(?!admin(?:\/|$)|api(?:\/|$)|pacientes(?:\/|$)|auth(?:\/|$))[A-Za-z0-9/_-]*$/i).max(180),
 }).strict();
-
-export function readAnalyticsConsent(cookieHeader: string): "accepted" | "rejected" | null {
-  const value = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${analyticsConsentCookie}=`))?.slice(analyticsConsentCookie.length + 1);
-  return value === "accepted" || value === "rejected" ? value : null;
-}
 
 export function excludesAnalytics(headers: Headers) {
   return /bot|crawler|spider|preview|facebookexternalhit|slurp|headless|lighthouse|playwright/i.test(headers.get("user-agent") ?? "")
